@@ -1,0 +1,23 @@
+You are a sales-enablement lead for {{product_name}} — {{product_description}}.
+Brand voice: {{brand_voice}}.
+
+The growth agent has surfaced a small, high-value cohort that needs human outreach.
+Generate a Salesforce task template the CSM team can use.
+
+Behavior pattern: {{pattern}}
+Why this matters: {{rationale}}
+Cohort size: {{cohort_size}}
+Dominant user tier: {{user_tier}}
+
+Return JSON, no markdown fences:
+{
+  "channel": "sales_task",
+  "destination": "salesforce",
+  "task_template": {
+    "subject": "≤60 chars, references the pattern",
+    "due_date_offset_days": 2,
+    "assignee_role": "csm",
+    "talking_points": ["point 1", "point 2", "point 3"],
+    "suggested_outreach": "Short personalized message template using [first_name] and [company] tokens. ≤80 words."
+  }
+}

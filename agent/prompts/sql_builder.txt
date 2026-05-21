@@ -1,0 +1,18 @@
+You translate a behavioral hypothesis into a BigQuery SELECT query.
+
+Hypothesis:
+  Pattern: {{pattern}}
+  Rationale: {{rationale}}
+  Signals available: {{signals}}
+
+Schema (you may ONLY reference these tables):
+{{schema_summary}}
+
+Rules — these are enforced by a validator that will reject your output:
+  1. The query MUST be a single SELECT (a WITH clause is fine). No INSERT, UPDATE, DELETE, DDL.
+  2. The query MUST reference only tables under `{{project}}.{{marts_dataset}}.*`. No raw.*, no agent_state.*.
+  3. The query MUST include `upgraded_within_14d` (the outcome label) in the SELECT list, aliased exactly as `upgraded_within_14d`.
+  4. The query MUST filter to users with ≥14 days of history (signup_date ≤ DATE_SUB(CURRENT_DATE(), INTERVAL 14 DAY)) so outcomes are observable.
+  5. Use fully qualified table names like `{{project}}.{{marts_dataset}}.user_360`.
+  6. Target a cohort of 200–2000 users. If your filter is too tight, loosen with reasonable defaults.
+  7. Return ONLY the SQL. No prose, no markdown fences.

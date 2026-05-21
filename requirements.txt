@@ -1,0 +1,17 @@
+google-cloud-bigquery==3.27.0
+google-cloud-aiplatform==1.71.0
+google-cloud-firestore==2.19.0
+google-cloud-secret-manager==2.21.0
+google-cloud-storage==2.18.0
+slack-bolt==1.21.0
+jinja2==3.1.4
+pandas==2.2.0
+numpy==1.26.0
+statsmodels==0.14.0
+faker==30.0.0
+pyyaml==6.0.2
+python-dotenv==1.0.0
+fastapi==0.115.0
+uvicorn==0.32.0
+rich==13.8.0
+requests==2.32.3

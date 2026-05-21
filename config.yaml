@@ -1,0 +1,80 @@
+gcp:
+  project_id: gc-rapid-agent
+  project_number: "198844667360"
+  region: us-central1
+  bigquery_dataset_raw: raw
+  bigquery_dataset_marts: marts
+  bigquery_dataset_state: agent_state
+
+model:
+  name: gemini-3
+  temperature_hypothesis: 0.8
+  temperature_sql: 0.1
+  temperature_campaign: 0.7
+  max_output_tokens: 2048
+
+product:
+  name: "VideoForge"
+  description: "AI-powered video editing platform for marketing teams"
+  plans:
+    - { name: free, monthly_price: 0 }
+    - { name: pro, monthly_price: 29 }
+    - { name: business, monthly_price: 99 }
+    - { name: enterprise, monthly_price: 499 }
+  brand_voice: "friendly but professional, action-oriented, never pushy"
+  key_features:
+    - export
+    - team_invite
+    - brand_asset_import
+    - template_library
+    - render_queue
+  user_types:
+    - solo_creator
+    - team_marketer
+    - agency_user
+    - enterprise_brand
+
+evaluation:
+  min_cohort_size: 200
+  min_lift: 1.5
+  max_p_value: 0.01
+  intervention_effect_assumption: 0.3
+  avg_revenue_per_conversion: 348   # avg annual contract for converted user
+
+baseline:
+  free_to_paid_14d: 0.04   # 4% baseline conversion (seeded into synthetic data)
+
+slack:
+  channel: "#cohort-discoveries"
+  bot_token_secret: "slack-bot-token"
+  signing_secret_secret: "slack-signing-secret"
+
+detail_pages:
+  bucket: "cohort-detail-pages"
+  base_url: "https://storage.googleapis.com/cohort-detail-pages"
+
+channels:
+  available_channels:
+    - email
+    - in_app_message
+    - push_notification
+    - paid_ad_audience
+    - sales_task
+  destinations:
+    email: braze
+    in_app_message: braze
+    push_notification: onesignal
+    paid_ad_audience: [meta_ads, linkedin_ads]
+    sales_task: salesforce
+  selection_rules:
+    high_value_small_cohort_threshold: 50
+    in_app_recency_max_days: 7
+    email_engagement_min_30d_open_pct: 0.30
+    paid_ads_min_cohort_size: 500
+    frequency_cap_days: 7
+
+fivetran:
+  api_key_secret: "fivetran-api-key"
+  api_secret_secret: "fivetran-api-secret"
+  group_id: "REPLACE_WITH_YOUR_FIVETRAN_GROUP_ID"
+  base_url: "https://api.fivetran.com/v1"

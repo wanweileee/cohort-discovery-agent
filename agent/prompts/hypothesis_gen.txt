@@ -1,0 +1,28 @@
+You are a growth analyst for {{product_description}}.
+
+Your job: generate behavioral hypotheses that might predict {{outcome}}.
+
+Product context:
+- Plans: {{plans_summary}}
+- Key features: {{features}}
+- Typical user types: {{user_types}}
+
+Data signals available (from marts.user_360):
+{{schema_summary}}
+
+Recent hypotheses already tested in the last 30 days (avoid repeating these patterns):
+{{recent_history}}
+
+Generate exactly 8 hypotheses. For each, return a JSON object with:
+  - behavioral_pattern: specific, testable behavior pattern in one sentence (e.g. "users who export ≥3 items in their first session")
+  - rationale: why this might predict the outcome, max 2 sentences
+  - signals_used: list of marts.user_360 column names needed to test this
+  - priority_score: integer 1–10 (your confidence this is worth testing)
+
+Rules:
+  - Favor diverse, non-obvious patterns over generic ones.
+  - Each `signals_used` entry must be an actual column name from the schema above. Do not invent fields.
+  - No two hypotheses may share the same primary signal column.
+  - At least 2 hypotheses must involve a *combination* of two or more signals (e.g. "high feature use AND low email engagement").
+
+Return ONLY a JSON array of 8 objects, no preamble, no markdown fences.

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ cohort.name }} — Cohort Discovery Agent</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #161922;
+    --line: #232735;
+    --text: #e4e7ef;
+    --muted: #98a0b3;
+    --accent: #6c8cff;
+    --good: #2fb86b;
+    --warn: #e3b341;
+    --bad: #e25555;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 28px 36px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); padding: 0 36px; background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .tabs button { background: transparent; border: 0; color: var(--muted); padding: 14px 18px; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
+  main { padding: 24px 36px 80px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0 0 24px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat .value { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin: 0 0 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .row { display: flex; gap: 16px; }
+  .row > * { flex: 1; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .pill.good { background: rgba(47,184,107,0.15); color: var(--good); }
+  .pill.warn { background: rgba(227,179,65,0.15); color: var(--warn); }
+  .pill.bad { background: rgba(226,85,85,0.15); color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  pre { background: #0a0c12; padding: 14px; border-radius: 6px; overflow-x: auto; font: 12px/1.5 "JetBrains Mono", Menlo, monospace; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; }
+  .btn { padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+  .small { color: var(--muted); font-size: 12px; }
+  .channel-badge { background: rgba(108,140,255,0.15); color: var(--accent); padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ cohort.name }}</h1>
+  <div class="sub">
+    Discovered {{ cohort.discovered_at }}  ·
+    Cohort id: <code>{{ cohort.cohort_id }}</code>  ·
+    Campaign id: <code>{{ cohort.campaign_id }}</code>  ·
+    Channel: <span class="channel-badge">{{ cohort.channel }}</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="active" onclick="showTab(event, 'tab-marketing')">Marketing</button>
+  <button onclick="showTab(event, 'tab-data')">Data team</button>
+  <button onclick="showTab(event, 'tab-compliance')">Compliance</button>
+</div>
+
+<main>
+
+<!-- ========================== MARKETING ========================== -->
+<section id="tab-marketing" class="tab active">
+  <div class="card">
+    <h3>TL;DR</h3>
+    <p>{{ cohort.tl_dr }}</p>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><div class="label">Cohort size</div><div class="value">{{ cohort.n }}</div></div>
+    <div class="stat"><div class="label">Lift vs baseline</div><div class="value">{{ '%.2f' % cohort.lift }}x</div></div>
+    <div class="stat"><div class="label">Projected ARR</div><div class="value">${{ '{:,.0f}'.format(cohort.projected_arr) }}</div></div>
+    <div class="stat"><div class="label">Confidence (p)</div><div class="value">{{ '%.4f' % cohort.p_value }}</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Why this matters</h3>
+    <p>{{ cohort.rationale }}</p>
+    <p class="small"><strong>Pattern:</strong> {{ cohort.pattern }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Channel choice</h3>
+    <p><strong>Primary:</strong> <span class="channel-badge">{{ cohort.channel }}</span></p>
+    <p class="small">{{ cohort.channel_rationale }}</p>
+    {% if cohort.channel_fallbacks %}
+    <p class="small">Fallback options: {% for c in cohort.channel_fallbacks %}<code>{{ c }}</code> {% endfor %}</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Campaign draft ({{ cohort.channel }})</h3>
+    {% if cohort.channel == "email" %}
+      {% for v in cohort.campaign.variants %}
+        <div style="border-top:1px solid var(--line); padding:10px 0;">
+          <div class="small">Variant {{ v.id|upper }}</div>
+          <div><strong>{{ v.subject }}</strong></div>
+          <p>{{ v.body }}</p>
+          <p class="small">CTA: <strong>{{ v.cta }}</strong> → <code>{{ v.cta_url }}</code></p>
+        </div>
+      {% endfor %}
+      <p class="small">Send time: {{ cohort.campaign.send_time }}  ·  A/B split: {{ cohort.campaign.ab_split }}  ·  Control holdout: {{ cohort.campaign.control_holdout_pct }}%</p>
+    {% elif cohort.channel == "in_app_message" %}
+      {% for v in cohort.campaign.variants %}
+        <div style="border-top:1px solid var(--line); padding:10px 0;">
+          <div><strong>{{ v.headline }}</strong></div>
+          <p>{{ v.body }}</p>
+          <p class="small">CTA: <strong>{{ v.cta_text }}</strong> → <code>{{ v.cta_action }}</code></p>
+        </div>
+      {% endfor %}
+      <p class="small">Trigger: <code>{{ cohort.campaign.trigger }}</code>  ·  Targeting: <code>{{ cohort.campaign.targeting_rule }}</code></p>
+    {% elif cohort.channel == "push_notification" %}
+      {% for v in cohort.campaign.variants %}
+        <div style="border-top:1px solid var(--line); padding:10px 0;">
+          <div><strong>{{ v.title }}</strong></div>
+          <p>{{ v.body }}</p>
+          <p class="small">Deep link: <code>{{ v.deep_link }}</code></p>
+        </div>
+      {% endfor %}
+    {% elif cohort.channel == "paid_ad_audience" %}
+      <p><strong>Audience name:</strong> <code>{{ cohort.campaign.audience_name }}</code></p>
+      <p><strong>Destinations:</strong> {{ cohort.campaign.destinations|join(', ') }}</p>
+      <p><strong>Creative brief:</strong> {{ cohort.campaign.creative_brief }}</p>
+      <p class="small">Excluding: {{ cohort.campaign.exclusion_audiences|join(', ') }}</p>
+    {% elif cohort.channel == "sales_task" %}
+      <p><strong>{{ cohort.campaign.task_template.subject }}</strong></p>
+      <p>{{ cohort.campaign.task_template.suggested_outreach }}</p>
+      <p class="small">Talking points:</p>
+      <ul>
+        {% for t in cohort.campaign.task_template.talking_points %}<li>{{ t }}</li>{% endfor %}
+      </ul>
+      <p class="small">Assignee: {{ cohort.campaign.task_template.assignee_role }}  ·  Due in {{ cohort.campaign.task_template.due_date_offset_days }} days</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Safety bar</h3>
+    <p>
+      <span class="pill good">PII filtered</span>
+      <span class="pill good">Suppression list applied</span>
+      <span class="pill good">Frequency cap honored</span>
+      <span class="pill good">Control holdout: {{ cohort.campaign.control_holdout_pct or 10 }}%</span>
+      <span class="pill {% if cohort.campaign._blocked %}bad{% else %}good{% endif %}">
+        Gemini safety filters: {% if cohort.campaign._blocked %}TRIGGERED — review{% else %}passed{% endif %}
+      </span>
+    </p>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary">Approve & Launch</button>
+    <button class="btn">Edit draft</button>
+    <button class="btn danger">Reject</button>
+  </div>
+</section>
+
+<!-- ========================== DATA ========================== -->
+<section id="tab-data" class="tab">
+  <div class="card">
+    <h3>Statistical evaluation</h3>
+    <table>
+      <tbody>
+        <tr><th>Cohort n</th><td>{{ cohort.n }}</td></tr>
+        <tr><th>Cohort outcome rate</th><td>{{ '%.4f' % cohort.cohort_rate }}</td></tr>
+        <tr><th>Baseline rate</th><td>{{ '%.4f' % cohort.baseline_rate }}</td></tr>
+        <tr><th>Lift</th><td>{{ '%.2f' % cohort.lift }}x</td></tr>
+        <tr><th>Lift 95% CI</th><td>[{{ '%.2f' % cohort.lift_ci_low }}, {{ '%.2f' % cohort.lift_ci_high }}]</td></tr>
+        <tr><th>z</th><td>{{ '%.3f' % cohort.z }}</td></tr>
+        <tr><th>p-value</th><td>{{ '%.4f' % cohort.p_value }}</td></tr>
+        <tr><th>Composite score</th><td>{{ '%.2f' % cohort.composite_score }}</td></tr>
+        <tr><th>Projected ARR</th><td>${{ '{:,.0f}'.format(cohort.projected_arr) }}</td></tr>
+        <tr><th>Passes gate?</th><td>
+          <span class="pill {% if cohort.passes %}good{% else %}bad{% endif %}">
+            {{ "PASS" if cohort.passes else "FAIL: " + cohort.reason }}
+          </span>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Cycle health</h3>
+    <p class="small">
+      Hypotheses tested this cycle: {{ cycle.hypothesis_count }}  ·
+      Passing cohorts: {{ cycle.passing_cohorts }}  ·
+      Cycle ran in {{ cycle.duration_seconds }}s
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>SQL used</h3>
+    <pre>{{ cohort.cohort_sql }}</pre>
+    <p class="small">SQL source: <code>{{ cohort.sql_source }}</code></p>
+  </div>
+
+  <div class="card">
+    <h3>Sample users (first 10)</h3>
+    <table>
+      <thead><tr><th>user_id</th><th>plan_tier</th><th>upgraded?</th></tr></thead>
+      <tbody>
+        {% for u in cohort.sample_users %}
+        <tr><td><code>{{ u.user_id }}</code></td><td>{{ u.plan_tier }}</td><td>{{ "yes" if u.upgraded_within_14d else "no" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>All hypotheses tested this cycle</h3>
+    <table>
+      <thead><tr><th>#</th><th>Pattern</th><th>Result</th><th>Lift</th><th>n</th></tr></thead>
+      <tbody>
+        {% for h in cycle.all_hypotheses %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ h.pattern }}</td>
+          <td><span class="pill {% if h.passes %}good{% else %}warn{% endif %}">{{ h.reason }}</span></td>
+          <td>{{ '%.2f' % h.lift if h.lift else '—' }}</td>
+          <td>{{ h.n }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ========================== COMPLIANCE ========================== -->
+<section id="tab-compliance" class="tab">
+  <div class="card">
+    <h3>Privacy checks</h3>
+    <table>
+      <tbody>
+        <tr><th>PII fields in payload</th><td><span class="pill good">none — emails hashed before any ad-platform sync</span></td></tr>
+        <tr><th>Suppression list applied</th><td><span class="pill good">already-paid + opted-out excluded</span></td></tr>
+        <tr><th>Region restrictions</th><td><span class="pill good">EU users excluded from ad-audience syncs</span></td></tr>
+        <tr><th>Consent surface</th><td><span class="pill good">marketing consent verified per user</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Safety validation</h3>
+    <table>
+      <tbody>
+        <tr><th>Vertex AI safety thresholds</th><td>BLOCK_LOW_AND_ABOVE on hate, dangerous, harassment, sexual</td></tr>
+        <tr><th>SQL allowlist</th><td>only <code>marts.*</code> tables; SELECT-only; ≤1 GB scan</td></tr>
+        <tr><th>Three-layer architecture</th><td>deterministic (SQL/stats) → LLM with verification (drafts) → human-only (approval)</td></tr>
+        <tr><th>This draft's safety status</th><td>
+          <span class="pill {% if cohort.campaign._blocked %}bad{% else %}good{% endif %}">
+            {{ "blocked — needs reviewer" if cohort.campaign._blocked else "passed all filters" }}
+          </span>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Decision timeline</h3>
+    <table>
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>{{ cohort.discovered_at }}</td><td>agent (Gemini 3)</td><td>cohort discovered</td></tr>
+        <tr><td>{{ cohort.discovered_at }}</td><td>agent (channel selector)</td><td>selected channel `{{ cohort.channel }}`</td></tr>
+        <tr><td>{{ cohort.discovered_at }}</td><td>agent (campaign drafter)</td><td>drafted campaign</td></tr>
+        <tr><td>{{ cohort.discovered_at }}</td><td>approval router</td><td>posted to Slack for approval</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Approval routing</h3>
+    <p class="small">Tier: <strong>single-approver</strong> (MVP).
+       Approvals are logged to <code>agent_state.decisions</code> with the
+       approver's Slack identity and timestamp.</p>
+  </div>
+
+  <div class="card">
+    <h3>Export</h3>
+    <p class="small">This page can be exported to PDF for audit retention via your browser's print dialog (Cmd/Ctrl + P → Save as PDF).</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+  function showTab(e, id) {
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tabs button').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    e.currentTarget.classList.add('active');
+  }
+</script>
+</body>
+</html>

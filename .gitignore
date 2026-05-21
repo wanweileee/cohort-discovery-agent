@@ -1,0 +1,39 @@
+# Secrets — never commit
+service-account.json
+*.key
+*.pem
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Build artifacts
+build/
+dist/
+*.egg
+
+# Local logs (activation mocks)
+logs/*.log
+logs/*.jsonl
+
+# Generated detail pages (uploaded to GCS, no need to commit)
+detail_pages/output/

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cohort Discovery Agent</title>
+<style>
+  :root { --bg:#0b0d12; --card:#141823; --line:#222838; --text:#e8ebf2; --muted:#9aa3b8; --accent:#6c8cff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { max-width: 920px; margin: 0 auto; padding: 80px 32px 32px; }
+  header h1 { font-size: 38px; margin: 0 0 10px; line-height: 1.15; }
+  header p.lead { font-size: 18px; color: var(--muted); margin: 0; max-width: 680px; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 32px 80px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin: 0 0 18px; }
+  .card h2 { font-size: 18px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .video-shell { aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+  .video-shell iframe { width: 100%; height: 100%; border: 0; }
+  .placeholder { display: flex; align-items: center; justify-content: center; color: var(--muted); height: 100%; }
+  .btn { display: inline-block; padding: 12px 22px; background: var(--accent); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; border: 0; cursor: pointer; font: inherit; }
+  .btn:hover { filter: brightness(1.1); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grid a { color: var(--accent); text-decoration: none; font-weight: 500; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .grid a:hover { border-color: var(--accent); }
+  .small { color: var(--muted); font-size: 13px; }
+  pre { background: #07090d; padding: 12px; border-radius: 6px; overflow-x: auto; font: 12px/1.5 "JetBrains Mono", Menlo, monospace; }
+  .arch { width: 100%; border-radius: 8px; border: 1px solid var(--line); padding: 16px; background: #07090d; }
+  #demo-output { display: none; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cohort Discovery Agent</h1>
+  <p class="lead">
+    An autonomous Gemini 3 agent that reads a BigQuery warehouse (loaded by Fivetran),
+    discovers statistically significant customer cohorts, picks the right activation
+    channel per cohort, and routes them to a human for one-click approval.
+  </p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Run a discovery cycle live</h2>
+    <p>Trigger an agent cycle against the synthetic VideoForge warehouse. Returns a link to the cohort's three-tab detail page.</p>
+    <button class="btn" onclick="runDemo()">▶ Run cohort discovery</button>
+    <div id="demo-output" class="small"></div>
+  </div>
+
+  <div class="card">
+    <h2>Demo walkthrough (3 min)</h2>
+    <div class="video-shell">
+      <div class="placeholder">Demo video — embed your YouTube/Loom iframe here.</div>
+      <!-- Replace with: <iframe src="https://www.youtube.com/embed/YOUR_ID"></iframe> -->
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Architecture</h2>
+    <pre class="arch">
+Fivetran ───► BigQuery (raw → marts) ───► Cohort Agent (Cloud Run + Gemini 3)
+                                              │
+                                              ├─► HTML detail page (GCS, 3 tabs)
+                                              └─► Slack approval message
+                                                          │ on approve
+                                                          ▼
+                                              Fivetran Activations
+                                              → Braze / OneSignal / Meta / SFDC
+                                                (mocked for demo)
+    </pre>
+    <p class="small">
+      Modules: <code>hypothesis_generator</code>, <code>cohort_query_builder</code>,
+      <code>statistical_evaluator</code>, <code>business_scorer</code>,
+      <code>channel_selector</code>, <code>campaign_drafter</code>,
+      <code>approval_router</code>, <code>activation_executor</code>,
+      <code>state_manager</code>.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Links</h2>
+    <div class="grid">
+      <a href="https://github.com/REPLACE/ME" target="_blank">GitHub repository →</a>
+      <a href="https://devpost.com/software/REPLACE" target="_blank">Devpost submission →</a>
+      <a href="#" target="_blank">Architecture diagram →</a>
+      <a href="#" target="_blank">Team page →</a>
+    </div>
+  </div>
+
+  <p class="small">Built for the Google Cloud Rapid Agent Hackathon (Fivetran partner track).</p>
+
+</main>
+
+<script>
+  async function runDemo() {
+    const out = document.getElementById('demo-output');
+    out.style.display = 'block';
+    out.textContent = 'Running… this takes 30–60 seconds.';
+    try {
+      const r = await fetch('/demo/trigger', { method: 'POST' });
+      const data = await r.json();
+      if (!data.ok) {
+        out.textContent = 'Error: ' + (data.error || JSON.stringify(data));
+        return;
+      }
+      if (!data.cohort_count) {
+        out.textContent = data.message || 'Cycle ran but no cohorts passed the gate.';
+        return;
+      }
+      const c = data.top_cohort;
+      out.innerHTML = `Top cohort: <strong>${c.n}</strong> users, lift <strong>${c.lift.toFixed(2)}x</strong>, channel <strong>${c.channel}</strong>. <a href="${c.detail_page_url}" target="_blank">Open detail page →</a>`;
+    } catch (e) {
+      out.textContent = 'Error: ' + e.toString();
+    }
+  }
+</script>
+</body>
+</html>
